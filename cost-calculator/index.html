@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The True Cost of DIY Social Media — Calculator</title>
+    <script src="../auth.js"></script>
+    <style>
+        :root {
+            --glow-navy: #1E293B;
+            --glow-lime: #a3e635;
+            --glow-light-lime: #bef264;
+            --glow-red: #ef4444;
+            --glow-light-red: #fee2e2;
+            --bg-gray: #f8fafc;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .calculator-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            padding: 2.5rem;
+        }
+
+        .calc-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .calc-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: var(--glow-navy);
+        }
+
+        .calc-header p {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--glow-navy);
+        }
+
+        .range-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        input[type="range"] {
+            flex-grow: 1;
+            accent-color: var(--glow-lime);
+        }
+
+        .value-display {
+            font-family: monospace;
+            font-size: 1.25rem;
+            font-weight: bold;
+            background: var(--bg-gray);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .results-section {
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 2px dashed #e2e8f0;
+        }
+
+        .result-card {
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-card.diy {
+            background-color: var(--glow-light-red);
+            border: 1px solid #fecaca;
+        }
+
+        .result-card.glow {
+            background-color: #f7fee7;
+            border: 1px solid #d9f99d;
+        }
+
+        .result-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .result-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .diy .result-value {
+            color: var(--glow-red);
+        }
+
+        .glow .result-value {
+            color: #4d7c0f;
+        }
+
+        .savings-banner {
+            background: var(--glow-navy);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .savings-banner h3 {
+            margin: 0 0 0.5rem 0;
+            font-size: 1.5rem;
+        }
+
+        .savings-banner p {
+            margin: 0;
+            opacity: 0.9;
+        }
+
+        .btn-cta {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background-color: var(--glow-lime);
+            color: var(--glow-navy);
+            padding: 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 1.5rem;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-cta:hover {
+            background-color: var(--glow-light-lime);
+            transform: translateY(-2px);
+        }
+
+        /* Confetti effect for the CTA */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.02);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator-container">
+        <div class="calc-header">
+            <h2>The "Free" Social Media Calculator</h2>
+            <p>How much is DIY social media actually costing your business?</p>
+        </div>
+
+        <div class="input-group">
+            <label for="hourlyRate">Your Hourly Rate as a Business Owner ($)</label>
+            <div class="range-container">
+                <input type="range" id="hourlyRate" min="25" max="500" step="25" value="100">
+                <div class="value-display">$<span id="rateValue">100</span>/hr</div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">If you spent an hour on billable
+                client work, how much would you make?</p>
+        </div>
+
+        <div class="input-group">
+            <label for="hoursPerWeek">Hours Spent on Social Media (Per Week)</label>
+            <div class="range-container">
+                <input type="range" id="hoursPerWeek" min="1" max="20" step="1" value="5">
+                <div class="value-display"><span id="hoursValue">5</span> hrs</div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">Includes planning, writing,
+                designing in Canva, and trying to figure out what to post.</p>
+        </div>
+
+        <div class="results-section">
+            <div class="result-card diy">
+                <div>
+                    <h3 class="result-title">Cost of Doing It Yourself</h3>
+                    <p class="result-subtitle">Your wasted billable time per month</p>
+                </div>
+                <div class="result-value">$<span id="diyCost">2,000</span></div>
+            </div>
+
+            <div class="result-card glow">
+                <div>
+                    <h3 class="result-title">Cost of Glow Social</h3>
+                    <p class="result-subtitle">Done-for-you AI content generation</p>
+                </div>
+                <div class="result-value">$49</div>
+            </div>
+
+            <div class="savings-banner">
+                <h3>You are losing $<span id="savingsValue">1,951</span> a month.</h3>
+                <p>Stop doing $15/hr tasks. Reclaim your time.</p>
+            </div>
+
+            <a href="https://glowsocial.com/pricing" class="btn-cta pulse">Outsource it to Glow Social for $49 →</a>
+        </div>
+    </div>
+
+    <script>
+        const hourlyRateSlider = document.getElementById('hourlyRate');
+        const rateValue = document.getElementById('rateValue');
+
+        const hoursPerWeekSlider = document.getElementById('hoursPerWeek');
+        const hoursValue = document.getElementById('hoursValue');
+
+        const diyCost = document.getElementById('diyCost');
+        const savingsValue = document.getElementById('savingsValue');
+
+        function formatCurrency(num) {
+            return num.toLocaleString('en-US');
+        }
+
+        function calculateCosts() {
+            const rate = parseInt(hourlyRateSlider.value);
+            const hoursPerWeek = parseInt(hoursPerWeekSlider.value);
+
+            // Update labels
+            rateValue.textContent = rate;
+            hoursValue.textContent = hoursPerWeek;
+
+            // Calculate monthly cost (4.33 weeks per month on average)
+            const hoursPerMonth = hoursPerWeek * 4.33;
+            const totalDiyCost = Math.round(rate * hoursPerMonth);
+
+            // Calculate Savings vs Glow Social's $49 flat rate
+            const totalSavings = totalDiyCost - 49;
+
+            // Update UI
+            diyCost.textContent = formatCurrency(totalDiyCost);
+            savingsValue.textContent = formatCurrency(totalSavings);
+        }
+
+        // Add event listeners
+        hourlyRateSlider.addEventListener('input', calculateCosts);
+        hoursPerWeekSlider.addEventListener('input', calculateCosts);
+
+        // Initial calculation
+        calculateCosts();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glow Tools</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="auth.js"></script>
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #faf8f7;
+            color: #192734;
+            min-height: 100vh;
+        }
+
+        .page {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 3rem 2rem 4rem;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: #192734;
+            color: #d7e278;
+            font-family: 'Urbanist', sans-serif;
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-family: 'Urbanist', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #192734;
+        }
+
+        .subtitle {
+            color: #192734;
+            opacity: 0.45;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 2.5rem;
+        }
+
+        /* Tool Cards */
+        .tools-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .tool-card {
+            background: #ffffff;
+            border: 1px solid #ddecf7;
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            align-items: flex-start;
+            gap: 1.25rem;
+            transition: all 0.25s ease;
+        }
+
+        .tool-card:hover {
+            box-shadow: 0 8px 24px -8px rgba(25, 39, 52, 0.12);
+            transform: translateY(-2px);
+            border-color: #d7e278;
+        }
+
+        .tool-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #f0f4e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .tool-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tool-name {
+            font-family: 'Urbanist', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #192734;
+            margin-bottom: 0.25rem;
+        }
+
+        .tool-desc {
+            font-size: 0.85rem;
+            color: #192734;
+            opacity: 0.5;
+            line-height: 1.5;
+        }
+
+        .tool-arrow {
+            color: #192734;
+            opacity: 0.2;
+            font-size: 1.25rem;
+            align-self: center;
+            transition: all 0.2s;
+        }
+
+        .tool-card:hover .tool-arrow {
+            opacity: 0.6;
+            transform: translateX(3px);
+        }
+
+        /* Badge for new tools */
+        .badge-new {
+            display: inline-block;
+            font-family: 'Urbanist', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            background: #d7e278;
+            color: #192734;
+            padding: 0.15rem 0.5rem;
+            border-radius: 6px;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 3rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #ddecf7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-text {
+            font-size: 0.75rem;
+            color: #192734;
+            opacity: 0.3;
+        }
+
+        .logout-btn {
+            font-family: 'Urbanist', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #192734;
+            opacity: 0.4;
+            background: none;
+            border: 1px solid #ddecf7;
+            border-radius: 8px;
+            padding: 0.4rem 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            opacity: 1;
+            border-color: #192734;
+        }
+
+        /* Coming soon state */
+        .tool-card.coming-soon {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .tool-card.coming-soon .tool-arrow {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                padding: 2rem 1.25rem;
+            }
+
+            .tool-card {
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page">
+        <div class="header">
+            <div class="logo">G</div>
+            <h1>Glow Tools</h1>
+        </div>
+        <p class="subtitle">Internal tools for content creation, marketing, and operations.</p>
+
+        <div class="tools-grid">
+
+            <a href="thumbnail-generator/" class="tool-card">
+                <div class="tool-icon">🎬</div>
+                <div class="tool-info">
+                    <div class="tool-name">YouTube Thumbnail Generator <span class="badge-new">New</span></div>
+                    <div class="tool-desc">Paste video titles, pick a layout, download all thumbnails as a ZIP. Glow
+                        Social branded at 1280x720.</div>
+                </div>
+                <div class="tool-arrow">&rarr;</div>
+            </a>
+
+            <a href="cost-calculator/" class="tool-card">
+                <div class="tool-icon">🧮</div>
+                <div class="tool-info">
+                    <div class="tool-name">Social Media Cost Calculator</div>
+                    <div class="tool-desc">Interactive widget that shows prospects the real cost of DIY social media vs.
+                        Glow Social pricing.</div>
+                </div>
+                <div class="tool-arrow">&rarr;</div>
+            </a>
+
+            <a href="#" class="tool-card coming-soon">
+                <div class="tool-icon">📊</div>
+                <div class="tool-info">
+                    <div class="tool-name">AI Visibility Audit Generator</div>
+                    <div class="tool-desc">Generate AI visibility audit PDFs from any website URL. Coming soon.</div>
+                </div>
+            </a>
+
+            <a href="#" class="tool-card coming-soon">
+                <div class="tool-icon">📝</div>
+                <div class="tool-info">
+                    <div class="tool-name">Blog Post Video Converter</div>
+                    <div class="tool-desc">Turn blog posts into video scripts with timing and shot lists. Coming soon.
+                    </div>
+                </div>
+            </a>
+
+        </div>
+
+        <div class="footer">
+            <span class="footer-text">Glow Social internal tools</span>
+            <button class="logout-btn" onclick="localStorage.removeItem('glow-tools-auth'); location.reload();">Log
+                Out</button>
+        </div>
+    </div>
+
+</body>
+
+</html>
