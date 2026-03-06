@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glow Social - Local Niche Scraper</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #faf8f7;
+            color: #192734;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #192734;
+            color: white;
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: #d7e278;
+            color: #192734;
+            font-family: 'Urbanist', sans-serif;
+            font-weight: 800;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+        }
+
+        .header-text h1 {
+            font-family: 'Urbanist', sans-serif;
+            margin-bottom: 0.25rem;
+            font-size: 1.5rem;
+        }
+
+        .header-text p {
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #192734;
+        }
+
+        .button {
+            background: #d7e278;
+            color: #192734;
+            font-family: 'Urbanist', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .button:hover {
+            background: #cbd865;
+            transform: translateY(-2px);
+        }
+
+        .button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .server-warning {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .server-warning code {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .results-container {
+            margin-top: 2rem;
+            display: none;
+        }
+
+        .terminal {
+            background: #192734;
+            color: #a9b7c6;
+            padding: 1.5rem;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .export-btn {
+            background: #192734;
+            color: white;
+            display: none;
+        }
+
+        .export-btn:hover {
+            background: #2c3e50;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+            display: none;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th,
+        td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+            color: #475569;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.success {
+            background: #dcfce3;
+            color: #166534;
+        }
+
+        .badge.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge.none {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        a.table-link {
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        a.table-link:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #192734;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a href="../" class="back-link">&larr; Back to Tools</a>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">Gs</div>
+            <div class="header-text">
+                <h1>Local Niche Scraper</h1>
+                <p>Automatically find and extract local business leads for Instantly.</p>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="form-group" style="display: flex; gap: 1rem;">
+                <div style="flex: 1;">
+                    <label for="niche">Niche</label>
+                    <input type="text" id="niche" placeholder="e.g., 'Med Spas'" autofocus>
+                </div>
+                <div style="flex: 1;">
+                    <label for="city">City & State</label>
+                    <input type="text" id="city" placeholder="e.g., 'Denver, CO'">
+                </div>
+            </div>
+
+            <div class="form-group" style="display: flex; gap: 1rem;">
+                <div style="flex: 1;">
+                    <label for="instantlyApiKey">Instantly API Key <span
+                            style="font-weight: 400; opacity: 0.6; font-size: 0.8em;">(Optional)</span></label>
+                    <input type="text" id="instantlyApiKey" placeholder="Paste your Instantly API Key">
+                </div>
+                <div style="flex: 1;">
+                    <label for="instantlyCampaignId">Campaign ID <span
+                            style="font-weight: 400; opacity: 0.6; font-size: 0.8em;">(Optional)</span></label>
+                    <input type="text" id="instantlyCampaignId" placeholder="Paste target Campaign ID">
+                </div>
+            </div>
+
+            <button class="button" id="startBtn">
+                🚀 Start Scraper Engine
+            </button>
+
+            <div class="server-warning" id="warning">
+                ⚠️ Cannot connect to backend server. Make sure you run <br>
+                <code>cd ~/Code/sparky && source marketing/automation/.venv/bin/activate && python3 tools/local-niche-scraper/api.py</code><br>
+                in a new terminal window!
+            </div>
+
+            <div class="results-container" id="resultsContainer">
+                <div class="terminal" id="terminal"></div>
+                <button class="button export-btn" id="exportBtn">📥 Download Leads CSV</button>
+
+                <div class="table-container" id="tableContainer">
+                    <table id="resultsTable">
+                        <thead>
+                            <tr>
+                                <th>Company Name</th>
+                                <th>Website</th>
+                                <th>Emails</th>
+                                <th>Instagram</th>
+                                <th>Facebook</th>
+                                <th>LinkedIn</th>
+                                <th>TikTok</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startBtn = document.getElementById('startBtn');
+        const nicheInput = document.getElementById('niche');
+        const cityInput = document.getElementById('city');
+        const apiInput = document.getElementById('instantlyApiKey');
+        const campInput = document.getElementById('instantlyCampaignId');
+
+        // Load saved credentials on start
+        if (localStorage.getItem('instantly_api_key')) apiInput.value = localStorage.getItem('instantly_api_key');
+        if (localStorage.getItem('instantly_campaign_id')) campInput.value = localStorage.getItem('instantly_campaign_id');
+
+        const terminal = document.getElementById('terminal');
+        const warning = document.getElementById('warning');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const tableContainer = document.getElementById('tableContainer');
+        const resultsTable = document.getElementById('resultsTable').getElementsByTagName('tbody')[0];
+        const exportBtn = document.getElementById('exportBtn');
+
+        let allData = [];
+
+        function logToTerminal(msg) {
+            const line = document.createElement('div');
+            // Basic ansi to html (just handling colors generically or stripping)
+            line.innerHTML = msg.replace(/\n/g, '<br>');
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        function getBadgeClass(val) {
+            if (val === 'Success') return 'success';
+            if (val === 'None') return 'none';
+            if (val === 'Error' || String(val).startsWith('Failed')) return 'error';
+            return 'success'; // for emails/links
+        }
+
+        function formatCell(val, isLink = false) {
+            if (val === 'None' || val === 'Error' || String(val).startsWith('Failed')) {
+                return `<span class="badge ${getBadgeClass(val)}">${val}</span>`;
+            }
+            if (isLink) return `<a href="${val}" target="_blank" class="table-link">${new URL(val).hostname}</a>`;
+            if (val.includes('@')) return `<span class="badge success">${val}</span>`;
+            return `<span class="badge ${getBadgeClass(val)}">${val}</span>`;
+        }
+
+        startBtn.addEventListener('click', () => {
+            const niche = nicheInput.value.trim();
+            const city = cityInput.value.trim();
+            const instantlyApiKey = apiInput.value.trim();
+            const instantlyCampaignId = campInput.value.trim();
+
+            if (!niche || !city) return alert("Please enter both a Niche and a City.");
+
+            // Save to local storage for next time
+            if (instantlyApiKey) localStorage.setItem('instantly_api_key', instantlyApiKey);
+            if (instantlyCampaignId) localStorage.setItem('instantly_campaign_id', instantlyCampaignId);
+
+            // Reset UI
+            startBtn.disabled = true;
+            startBtn.innerHTML = '⏳ Scraping in progress (do not close page)...';
+            warning.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            terminal.innerHTML = '';
+            tableContainer.style.display = 'none';
+            exportBtn.style.display = 'none';
+            resultsTable.innerHTML = '';
+            allData = [];
+
+            // Start SSE connection
+            const apiUrl = new URL('http://127.0.0.1:5050/scrape');
+            apiUrl.searchParams.append('niche', niche);
+            apiUrl.searchParams.append('city', city);
+            if (instantlyApiKey) apiUrl.searchParams.append('instantly_api_key', instantlyApiKey);
+            if (instantlyCampaignId) apiUrl.searchParams.append('instantly_campaign_id', instantlyCampaignId);
+
+            const eventSource = new EventSource(apiUrl.toString());
+
+            eventSource.onerror = (err) => {
+                eventSource.close();
+                warning.style.display = 'block';
+                startBtn.disabled = false;
+                startBtn.innerHTML = '🚀 Start Scraper Engine';
+            };
+
+            eventSource.onmessage = (e) => {
+                const data = JSON.parse(e.data);
+
+                if (data.type === 'status' || data.type === 'progress') {
+                    logToTerminal(data.message);
+                } else if (data.type === 'error') {
+                    logToTerminal(`<span style="color: #ff6b6b">${data.message}</span>`);
+                } else if (data.type === 'data_row') {
+                    const row = data.data;
+                    allData.push(row);
+                    tableContainer.style.display = 'block';
+
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${formatCell(row['Company Name'])}</strong></td>
+                        <td>${formatCell(row['Website URL'], true)}</td>
+                        <td>${formatCell(row['Email Found'])}</td>
+                        <td>${formatCell(row['Instagram'])}</td>
+                        <td>${formatCell(row['Facebook'])}</td>
+                        <td>${formatCell(row['LinkedIn'])}</td>
+                        <td>${formatCell(row['TikTok'])}</td>
+                        <td>${formatCell(row['Status'])}</td>
+                    `;
+                    resultsTable.appendChild(tr);
+                } else if (data.type === 'complete') {
+                    eventSource.close();
+                    startBtn.disabled = false;
+                    startBtn.innerHTML = '🚀 Run Another Search';
+                    exportBtn.style.display = 'block';
+                    logToTerminal("✅ Done! Click the 'Download Leads CSV' button to save these leads.");
+                }
+            };
+        });
+
+        exportBtn.addEventListener('click', () => {
+            if (allData.length === 0) return;
+
+            const headers = ['Company Name', 'Website URL', 'Email Found', 'Instagram', 'Facebook', 'LinkedIn', 'TikTok', 'Status'];
+            const csvRows = [headers.join(',')];
+
+            for (const row of allData) {
+                const values = headers.map(header => {
+                    const escaped = ('' + row[header]).replace(/"/g, '\\"');
+                    return `"${escaped}"`;
+                });
+                csvRows.push(values.join(','));
+            }
+
+            const csvData = csvRows.join('\n');
+            const blob = new Blob([csvData], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('hidden', '');
+            a.setAttribute('href', url);
+            a.setAttribute('download', 'glow_social_leads.csv');
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        });
+
+        // Check server status loosely on load
+        fetch('http://127.0.0.1:5050/').catch(e => {
+            // it will fail because there is no root endpoint, but if it's connection refused we know it's off
+            // Actually, best to just let them click it and see the big warning.
+        });
+
+    </script>
+</body>
+
+</html>

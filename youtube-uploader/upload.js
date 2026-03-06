@@ -32,6 +32,13 @@ const CREDENTIALS_PATH = path.join(__dirname, 'credentials.json');
 const TOKEN_PATH = path.join(__dirname, 'token.json');
 const DOWNLOADS_DIR = path.join(__dirname, 'downloads');
 const THUMBNAILS_DIR = path.join(__dirname, 'thumbnails');
+const STATE_PATH = path.join(__dirname, 'upload-state.json');
+
+// ── Rate Limiting ────────────────────────────────────────────────────
+// YouTube flagged us for bulk uploads. These limits keep us safe.
+const MAX_UPLOADS_PER_RUN = 5;          // Stop after this many in one run
+const MAX_UPLOADS_PER_DAY = 8;          // Hard daily cap across all runs
+const DELAY_BETWEEN_UPLOADS_MS = 10 * 60 * 1000; // 10 minutes between uploads
 
 // Column names in the spreadsheet
 const COL_STATUS = 'Status';
@@ -142,6 +149,49 @@ async function getNewToken(oAuth2Client) {
             open(authUrl);
         });
     });
+}
+
+// ── Rate Limit Tracking ──────────────────────────────────────────────
+
+function loadUploadState() {
+    if (!fs.existsSync(STATE_PATH)) return { date: '', count: 0 };
+    try {
+        return JSON.parse(fs.readFileSync(STATE_PATH, 'utf8'));
+    } catch {
+        return { date: '', count: 0 };
+    }
+}
+
+function saveUploadState(state) {
+    fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2));
+}
+
+function getTodayString() {
+    return new Date().toISOString().split('T')[0]; // e.g. "2026-02-25"
+}
+
+function getDailyUploadsRemaining() {
+    const state = loadUploadState();
+    const today = getTodayString();
+    if (state.date !== today) return MAX_UPLOADS_PER_DAY; // New day, reset
+    return Math.max(0, MAX_UPLOADS_PER_DAY - state.count);
+}
+
+function recordUpload() {
+    const state = loadUploadState();
+    const today = getTodayString();
+    if (state.date !== today) {
+        saveUploadState({ date: today, count: 1 });
+    } else {
+        state.count++;
+        saveUploadState(state);
+    }
+}
+
+function formatDelay(ms) {
+    const mins = Math.floor(ms / 60000);
+    const secs = Math.floor((ms % 60000) / 1000);
+    return mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────
@@ -295,6 +345,23 @@ async function main() {
 
     console.log(`✓ Found ${readyRows.length} videos ready to upload\n`);
 
+    // ── Rate limit check ─────────────────────────────────────────────
+    const dailyRemaining = getDailyUploadsRemaining();
+    const maxThisRun = Math.min(readyRows.length, MAX_UPLOADS_PER_RUN, dailyRemaining);
+
+    if (dailyRemaining === 0) {
+        console.log('⛔ Daily upload limit reached (' + MAX_UPLOADS_PER_DAY + ' videos/day).');
+        console.log('   This protects your channel from being flagged by YouTube.');
+        console.log('   Run again tomorrow!\n');
+        process.exit(0);
+    }
+
+    if (maxThisRun < readyRows.length) {
+        console.log(`⚠ Rate limiter active: uploading ${maxThisRun} of ${readyRows.length} videos this run`);
+        console.log(`   (${dailyRemaining} daily uploads remaining, max ${MAX_UPLOADS_PER_RUN} per run)`);
+        console.log(`   Run the script again later for the rest.\n`);
+    }
+
     // Create downloads directory
     if (!fs.existsSync(DOWNLOADS_DIR)) fs.mkdirSync(DOWNLOADS_DIR, { recursive: true });
 
@@ -303,11 +370,11 @@ async function main() {
     let failed = 0;
     const wpEmbeds = []; // Track for WordPress embed script
 
-    for (let i = 0; i < readyRows.length; i++) {
+    for (let i = 0; i < maxThisRun; i++) {
         const { rowIndex, title, description, videoUrl } = readyRows[i];
         const num = i + 1;
 
-        console.log(`─── Video ${num}/${readyRows.length} ───────────────────────────`);
+        console.log(`─── Video ${num}/${maxThisRun} ───────────────────────────`);
         console.log(`   Title: ${title}`);
 
         if (!videoUrl || videoUrl.startsWith('FAILED')) {
@@ -416,6 +483,7 @@ async function main() {
 
             console.log('   ✓ Spreadsheet updated\n');
             uploaded++;
+            recordUpload();
 
             // Track for WordPress embed script
             if (readyRows[i].postUrl) {
@@ -426,10 +494,12 @@ async function main() {
                 });
             }
 
-            // Brief pause between uploads to avoid rate limits
-            if (i < readyRows.length - 1) {
-                console.log('   Waiting 3 seconds...\n');
-                await new Promise(r => setTimeout(r, 3000));
+            // Wait between uploads to avoid YouTube spam detection
+            if (i < maxThisRun - 1) {
+                const remaining = maxThisRun - num;
+                console.log(`   ⏳ Waiting ${formatDelay(DELAY_BETWEEN_UPLOADS_MS)} before next upload (${remaining} remaining)...`);
+                console.log(`      (This delay keeps your channel safe from YouTube spam flags)\n`);
+                await new Promise(r => setTimeout(r, DELAY_BETWEEN_UPLOADS_MS));
             }
 
         } catch (err) {
@@ -445,6 +515,9 @@ async function main() {
     // Summary
     console.log('═══════════════════════════════════════════════');
     console.log(`  Done! ${uploaded} uploaded, ${failed} failed`);
+    const state = loadUploadState();
+    const dayRemaining = MAX_UPLOADS_PER_DAY - (state.date === getTodayString() ? state.count : 0);
+    console.log(`  Daily uploads remaining: ${dayRemaining}/${MAX_UPLOADS_PER_DAY}`);
     console.log('═══════════════════════════════════════════════\n');
 
     if (uploaded > 0) {
